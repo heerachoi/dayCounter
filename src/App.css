@@ -614,85 +614,194 @@
 
 @media (max-width: 640px) {
   .app {
-    padding: 1.35rem 0.85rem 2rem;
-    padding-top: calc(1.35rem + env(safe-area-inset-top));
-    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
-    padding-left: calc(0.85rem + env(safe-area-inset-left));
-    padding-right: calc(0.85rem + env(safe-area-inset-right));
-    gap: 1.15rem;
+    min-height: 100dvh;
+    padding: 0.85rem 0.75rem 0.9rem;
+    padding-top: calc(0.85rem + env(safe-area-inset-top));
+    padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+    padding-left: calc(0.75rem + env(safe-area-inset-left));
+    padding-right: calc(0.75rem + env(safe-area-inset-right));
+    gap: 0.7rem;
   }
 
   .settings-trigger {
-    min-height: 2.75rem;
-    padding: 0.5rem 0.95rem;
+    top: calc(0.55rem + env(safe-area-inset-top));
+    right: calc(0.55rem + env(safe-area-inset-right));
+    min-height: 2.25rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
   }
 
   .brand {
-    font-size: clamp(1.7rem, 8vw, 2.2rem);
+    margin-bottom: 0.15rem;
+    font-size: clamp(1.45rem, 6.5vw, 1.85rem);
   }
 
   .title {
-    font-size: 0.92rem;
-    letter-spacing: 0.22em;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
   }
 
   .swipe-hint {
-    display: block;
+    display: none;
+  }
+
+  .search-panel {
+    gap: 0.55rem;
+  }
+
+  .search-form {
+    gap: 0.25rem;
+  }
+
+  .search-label {
+    font-size: 0.72rem;
   }
 
   .search-row input[type="date"],
   .btn {
-    min-height: 3rem;
-    font-size: 1rem;
+    min-height: 2.5rem;
+    font-size: 0.95rem;
   }
 
   .btn.icon {
-    width: 2.75rem;
-    min-height: 2.75rem;
+    width: 2.35rem;
+    min-height: 2.35rem;
+    font-size: 1.05rem;
   }
 
   .btn.ghost {
-    min-width: 4.5rem;
+    min-width: 3.75rem;
   }
 
   .glance-card {
-    padding: 1.05rem 1rem;
+    gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 12px;
+  }
+
+  .glance-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .glance-label {
+    font-size: 0.72rem;
   }
 
   .glance-value {
-    font-size: 0.98rem;
+    gap: 0.3rem;
+    font-size: 0.88rem;
+  }
+
+  .glance-card .shift-badge {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+  }
+
+  .calendar-nav {
+    margin-bottom: 0.45rem;
+  }
+
+  .weekday {
+    padding: 0.15rem 0;
+    font-size: 0.7rem;
   }
 
   .day {
     aspect-ratio: auto;
-    min-height: 3.4rem;
-    gap: 0.2rem;
-    padding: 0.4rem 0.35rem;
-    border-radius: 10px;
+    min-height: 0;
+    gap: 0.12rem;
+    padding: 0.28rem 0.22rem;
+    border-radius: 8px;
   }
 
   .day-num {
-    font-size: 0.82rem;
+    font-size: 0.75rem;
   }
 
   .day .today-badge {
-    font-size: 0.55rem;
-    padding: 0.1rem 0.26rem;
+    font-size: 0.5rem;
+    padding: 0.06rem 0.2rem;
   }
 
   .day-shift {
-    min-width: 1.35rem;
-    height: 1.25rem;
-    font-size: 0.7rem;
-    border-radius: 5px;
+    min-width: 1.2rem;
+    height: 1.1rem;
+    font-size: 0.65rem;
+    border-radius: 4px;
   }
 
   .weekday-row,
   .day-grid {
-    gap: 0.3rem;
+    gap: 0.22rem;
   }
 
   .month-label {
-    font-size: 1.25rem;
+    font-size: 1.1rem;
+  }
+
+  .legend {
+    gap: 0.4rem 0.85rem;
+    padding-top: 0;
+  }
+
+  .legend-item {
+    gap: 0.28rem;
+    font-size: 0.75rem;
+  }
+
+  .legend-mark {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.68rem;
+  }
+}
+
+/* Extra-compact phones / browser chrome eating height */
+@media (max-width: 640px) and (max-height: 760px) {
+  .app {
+    gap: 0.55rem;
+    padding-top: calc(0.65rem + env(safe-area-inset-top));
+    padding-bottom: calc(0.65rem + env(safe-area-inset-bottom));
+  }
+
+  .brand {
+    font-size: 1.35rem;
+  }
+
+  .title {
+    font-size: 0.72rem;
+  }
+
+  .glance-card {
+    padding: 0.4rem 0.65rem;
+  }
+
+  .search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .search-row input[type="date"],
+  .btn {
+    min-height: 2.25rem;
+  }
+
+  .day {
+    padding: 0.2rem 0.15rem;
+  }
+
+  .day .today-badge {
+    display: none;
   }
 }
