@@ -2,20 +2,31 @@
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Song+Myung&display=swap");
 
 :root {
-  --ink: #1c2b2e;
-  --ink-muted: #3d484c;
-  --ink-soft: #5a6468;
-  --ink-faint: #6a7478;
-  --ink-hint: #7a8488;
-  --paper: #ebe4d6;
-  --paper-soft: #f7f3eb;
-  --paper-card: rgba(255, 252, 246, 0.85);
-  --teal: #2e7d84;
-  --day: #e8a84a;
-  --night: #2e7d84;
-  --off: #8b7e6a;
-  --rest: #c45c44;
-  --border: #c9c0b0;
+  --ink: #1a2a32;
+  --ink-muted: #3a4b54;
+  --ink-soft: #5a6c75;
+  --ink-faint: #6e8088;
+  --ink-hint: #84949c;
+  --ink-rgb: 26, 42, 50;
+
+  --paper: #e6eef1;
+  --paper-soft: #f3f7f8;
+  --paper-card: rgba(248, 251, 252, 0.9);
+  --card-rgb: 248, 251, 252;
+  --border: #c4d0d5;
+
+  --accent: #3a8f8c;
+  --accent-rgb: 58, 143, 140;
+
+  --day: #efb04d;
+  --day-rgb: 239, 176, 77;
+  --night: #3d6f8f;
+  --night-rgb: 61, 111, 143;
+  --off: #7d9482;
+  --off-rgb: 125, 148, 130;
+  --rest: #d07a8c;
+  --rest-rgb: 208, 122, 140;
+
   --font-display: "Fraunces", "Song Myung", serif;
   --font-body: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont,
     sans-serif;

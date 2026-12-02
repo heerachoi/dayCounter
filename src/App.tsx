@@ -25,7 +25,6 @@ import "./App.css";
 
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const SWIPE_THRESHOLD = 48;
-const SWIPE_LOCK_MS = 280;
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -42,8 +41,6 @@ export default function App() {
   const [slideDir, setSlideDir] = useState<"left" | "right" | "">("");
 
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const ignoreClick = useRef(false);
-  const swipeTimer = useRef<number | null>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
 
   const grid = useMemo(
@@ -51,10 +48,8 @@ export default function App() {
     [viewYear, viewMonth],
   );
 
-  const selectedShift = getShift(selected, anchor);
   const todayShift = getShift(today, anchor);
   const tomorrowShift = getShift(addDays(today, 1), anchor);
-  const isViewingToday = isSameDay(selected, today);
 
   // Keep "today" accurate if the tab stays open past midnight
   useEffect(() => {
@@ -69,12 +64,6 @@ export default function App() {
     return () => {
       document.removeEventListener("visibilitychange", syncToday);
       window.removeEventListener("focus", syncToday);
-    };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (swipeTimer.current != null) window.clearTimeout(swipeTimer.current);
     };
   }, []);
 
@@ -135,13 +124,7 @@ export default function App() {
       return;
     }
 
-    ignoreClick.current = true;
     shiftMonth(dx < 0 ? 1 : -1);
-    if (swipeTimer.current != null) window.clearTimeout(swipeTimer.current);
-    swipeTimer.current = window.setTimeout(() => {
-      ignoreClick.current = false;
-      swipeTimer.current = null;
-    }, SWIPE_LOCK_MS);
   }
 
   return (
@@ -209,16 +192,6 @@ export default function App() {
             </button>
           </div>
         </div>
-
-        {!isViewingToday && (
-          <div className={cx("selected-card", `shift-${selectedShift}`)}>
-            <p className="selected-date">{formatDateKo(selected)}</p>
-            <p className="selected-shift">
-              <span className="shift-badge">{selectedShift}</span>
-              {shiftLabel(selectedShift)}
-            </p>
-          </div>
-        )}
       </section>
 
       <section
@@ -291,32 +264,20 @@ export default function App() {
               return <div key={`empty-${i}`} className="day empty" />;
             }
             const shift = getShift(date, anchor);
-            const isSelected = isSameDay(date, selected);
             const isToday = isSameDay(date, today);
             const key = toInputValue(date);
             return (
-              <button
+              <div
                 key={key}
-                type="button"
-                className={cx(
-                  "day",
-                  `shift-${shift}`,
-                  isSelected && "selected",
-                  isToday && "today",
-                )}
+                className={cx("day", `shift-${shift}`, isToday && "today")}
                 aria-label={`${formatDateKo(date)}, ${shiftLabel(shift)}`}
-                aria-pressed={isSelected}
-                onClick={() => {
-                  if (ignoreClick.current) return;
-                  goToDate(date);
-                }}
               >
                 <span className="day-head">
                   <span className="day-num">{date.getDate()}</span>
                   {isToday && <span className="today-badge">오늘</span>}
                 </span>
                 <span className="day-shift">{shift}</span>
-              </button>
+              </div>
             );
           })}
         </div>
