@@ -25,9 +25,15 @@ import "./App.css";
 
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const SWIPE_THRESHOLD = 48;
+const APP_VERSION = "1.0.0";
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
+}
+
+function formatDraftAnchor(value: string): string {
+  const date = parseDateInput(value);
+  return date ? formatDateKo(date) : value;
 }
 
 export default function App() {
@@ -363,17 +369,21 @@ function SettingsSheet({
           설정
         </h2>
         <p id={descId} className="settings-desc">
-          주주야야비휴 사이클이 시작되는 날을 정해요. 그날부터 주간으로
-          시작합니다.
+          주주야야비휴 사이클이 시작되는 날을 정해요.
+          <br />
+          그날부터 주간으로 시작합니다.
         </p>
         <label className="search-label" htmlFor="anchor-date">
           시작일
         </label>
         <div className="settings-field">
+          <span className="settings-date-text" aria-hidden="true">
+            {formatDraftAnchor(draftAnchor)}
+          </span>
           <input
             ref={inputRef}
             id="anchor-date"
-            className="settings-input"
+            className="settings-date-native"
             type="date"
             value={draftAnchor}
             onChange={(e) => onDraftChange(e.target.value)}
@@ -387,6 +397,7 @@ function SettingsSheet({
             저장
           </button>
         </div>
+        <p className="settings-version">v{APP_VERSION}</p>
       </div>
     </div>
   );
