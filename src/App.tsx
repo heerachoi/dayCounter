@@ -25,7 +25,7 @@ import "./App.css";
 
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 const SWIPE_THRESHOLD = 48;
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.0.1";
 
 function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
@@ -329,7 +329,7 @@ function SettingsSheet({
 }) {
   const titleId = useId();
   const descId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -339,7 +339,8 @@ function SettingsSheet({
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    inputRef.current?.focus();
+    // Focus the sheet, not the date input — focusing date opens the picker on mobile
+    sheetRef.current?.focus();
 
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onCloseRef.current();
@@ -358,11 +359,13 @@ function SettingsSheet({
       onClick={onClose}
     >
       <div
+        ref={sheetRef}
         className="settings-sheet"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id={titleId} className="settings-title">
@@ -381,7 +384,6 @@ function SettingsSheet({
             {formatDraftAnchor(draftAnchor)}
           </span>
           <input
-            ref={inputRef}
             id="anchor-date"
             className="settings-date-native"
             type="date"

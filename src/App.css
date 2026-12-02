@@ -80,6 +80,7 @@
   overscroll-behavior: contain;
   box-sizing: border-box;
   animation: sheet-up 0.28s ease;
+  outline: none;
 }
 
 .settings-title {
