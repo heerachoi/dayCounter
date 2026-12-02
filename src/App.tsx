@@ -301,7 +301,6 @@ export default function App() {
       {settingsOpen && (
         <SettingsSheet
           draftAnchor={draftAnchor}
-          anchor={anchor}
           onDraftChange={setDraftAnchor}
           onClose={closeSettings}
           onSave={saveSettings}
@@ -313,13 +312,11 @@ export default function App() {
 
 function SettingsSheet({
   draftAnchor,
-  anchor,
   onDraftChange,
   onClose,
   onSave,
 }: {
   draftAnchor: string;
-  anchor: Date;
   onDraftChange: (value: string) => void;
   onClose: () => void;
   onSave: () => void;
@@ -372,15 +369,16 @@ function SettingsSheet({
         <label className="search-label" htmlFor="anchor-date">
           시작일
         </label>
-        <input
-          ref={inputRef}
-          id="anchor-date"
-          className="settings-input"
-          type="date"
-          value={draftAnchor}
-          onChange={(e) => onDraftChange(e.target.value)}
-        />
-        <p className="settings-note">현재 시작일: {formatDateKo(anchor)}</p>
+        <div className="settings-field">
+          <input
+            ref={inputRef}
+            id="anchor-date"
+            className="settings-input"
+            type="date"
+            value={draftAnchor}
+            onChange={(e) => onDraftChange(e.target.value)}
+          />
+        </div>
         <div className="settings-actions">
           <button type="button" className="btn ghost" onClick={onClose}>
             취소

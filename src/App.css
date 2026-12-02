@@ -69,6 +69,7 @@
 .settings-sheet {
   width: min(420px, 100%);
   max-width: 100%;
+  min-width: 0;
   max-height: min(92dvh, 100%);
   padding: 1.35rem 1.25rem calc(1.35rem + env(safe-area-inset-bottom));
   border-radius: 20px 20px 0 0;
@@ -77,6 +78,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  box-sizing: border-box;
   animation: sheet-up 0.28s ease;
 }
 
@@ -95,13 +97,23 @@
   color: var(--ink-soft);
 }
 
+.settings-field {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
 .settings-input {
   display: block;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   min-height: 3rem;
-  margin-top: 0.35rem;
+  margin: 0;
   padding: 0.55rem 0.75rem;
   border: 1.5px solid var(--border);
   border-radius: 10px;
@@ -113,15 +125,16 @@
   box-sizing: border-box;
 }
 
+/* iOS Safari date controls ignore percentage max-width unless clipped */
+@supports (-webkit-touch-callout: none) {
+  .settings-input[type="date"] {
+    max-width: calc(100vw - 2.5rem);
+  }
+}
+
 .settings-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
-}
-
-.settings-note {
-  margin: 0.55rem 0 0;
-  font-size: 0.82rem;
-  color: var(--ink-faint);
 }
 
 .settings-actions {
