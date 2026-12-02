@@ -87,11 +87,8 @@ export default function App() {
       <div className="atmosphere" aria-hidden="true" />
 
       <header className="header">
-        <p className="brand">근부달력</p>
+        <p className="brand">오늘 뭐야</p>
         <h1 className="title">주주야야비휴</h1>
-        <p className="subtitle">
-          기준일 2026년 12월 12일부터 6일 주기로 순환합니다.
-        </p>
       </header>
 
       <section className="search-panel" aria-label="날짜 검색">
