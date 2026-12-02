@@ -133,7 +133,7 @@ export default function App() {
 
       <header className="header">
         <div className="header-top">
-          <p className="brand">주야비휴</p>
+          <h1 className="brand">주야비휴</h1>
           <button
             ref={settingsTriggerRef}
             type="button"
@@ -157,7 +157,6 @@ export default function App() {
             </svg>
           </button>
         </div>
-        <h1 className="title">주주야야비휴</h1>
       </header>
 
       <section className="glance" aria-label="오늘 한눈에">

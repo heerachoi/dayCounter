@@ -166,16 +166,6 @@
   color: transparent;
 }
 
-.title {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 1.05rem;
-  font-weight: 400;
-  letter-spacing: 0.28em;
-  color: var(--accent);
-}
-
-
 .glance {
   animation: rise 0.7s ease 0.05s both;
 }
@@ -648,11 +638,6 @@
     font-size: clamp(1.45rem, 6.5vw, 1.85rem);
   }
 
-  .title {
-    font-size: 0.78rem;
-    letter-spacing: 0.18em;
-  }
-
   .search-panel {
     gap: 0.55rem;
   }
@@ -778,10 +763,6 @@
 
   .brand {
     font-size: 1.35rem;
-  }
-
-  .title {
-    font-size: 0.72rem;
   }
 
   .glance-card {
