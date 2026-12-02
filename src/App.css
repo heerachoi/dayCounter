@@ -1,0 +1,435 @@
+.app {
+  position: relative;
+  z-index: 1;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(232, 168, 74, 0.22), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 95% 15%, rgba(46, 125, 132, 0.18), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(196, 92, 68, 0.12), transparent 55%),
+    linear-gradient(165deg, #f7f3eb 0%, #ebe4d6 45%, #e2ddd2 100%);
+}
+
+.header {
+  text-align: center;
+  animation: rise 0.7s ease both;
+}
+
+.brand {
+  margin: 0 0 0.35rem;
+  font-family: "Fraunces", "Song Myung", serif;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1c2b2e;
+}
+
+.title {
+  margin: 0;
+  font-family: "Pretendard", "Noto Sans KR", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: #2e7d84;
+}
+
+.subtitle {
+  margin: 0.65rem 0 0;
+  font-size: 0.9rem;
+  color: #5a6468;
+  line-height: 1.5;
+}
+
+.search-panel {
+  display: grid;
+  gap: 1rem;
+  animation: rise 0.7s ease 0.08s both;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.search-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #4a5558;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.search-row input[type="date"] {
+  flex: 1 1 160px;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1.5px solid #c9c0b0;
+  border-radius: 10px;
+  background: rgba(255, 252, 246, 0.85);
+  font-family: inherit;
+  font-size: 1rem;
+  color: #1c2b2e;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-row input[type="date"]:focus {
+  border-color: #2e7d84;
+  box-shadow: 0 0 0 3px rgba(46, 125, 132, 0.18);
+}
+
+.btn {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s, opacity 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.primary {
+  background: #1c2b2e;
+  color: #f7f3eb;
+}
+
+.btn.primary:hover {
+  background: #2a3f43;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: #2e7d84;
+  border: 1.5px solid #2e7d84;
+}
+
+.btn.ghost:hover {
+  background: rgba(46, 125, 132, 0.08);
+}
+
+.btn.icon {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  background: rgba(255, 252, 246, 0.7);
+  border: 1.5px solid #c9c0b0;
+  color: #1c2b2e;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.btn.icon:hover {
+  border-color: #2e7d84;
+  color: #2e7d84;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #c45c44;
+}
+
+.selected-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: rgba(255, 252, 246, 0.75);
+  backdrop-filter: blur(8px);
+  animation: pulse-in 0.35s ease;
+}
+
+.selected-date {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1c2b2e;
+}
+
+.selected-shift {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3d484c;
+}
+
+.shift-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.shift-주 .shift-badge,
+.day.shift-주 .day-shift,
+.legend-item.shift-주 .legend-mark {
+  background: #e8a84a;
+  color: #1c2b2e;
+}
+
+.shift-야 .shift-badge,
+.day.shift-야 .day-shift,
+.legend-item.shift-야 .legend-mark {
+  background: #2e7d84;
+  color: #f7f3eb;
+}
+
+.shift-비 .shift-badge,
+.day.shift-비 .day-shift,
+.legend-item.shift-비 .legend-mark {
+  background: #8b7e6a;
+  color: #f7f3eb;
+}
+
+.shift-휴 .shift-badge,
+.day.shift-휴 .day-shift,
+.legend-item.shift-휴 .legend-mark {
+  background: #c45c44;
+  color: #f7f3eb;
+}
+
+.selected-card.shift-주 {
+  border-color: rgba(232, 168, 74, 0.45);
+  background: linear-gradient(120deg, rgba(232, 168, 74, 0.18), rgba(255, 252, 246, 0.85));
+}
+
+.selected-card.shift-야 {
+  border-color: rgba(46, 125, 132, 0.4);
+  background: linear-gradient(120deg, rgba(46, 125, 132, 0.16), rgba(255, 252, 246, 0.85));
+}
+
+.selected-card.shift-비 {
+  border-color: rgba(139, 126, 106, 0.4);
+  background: linear-gradient(120deg, rgba(139, 126, 106, 0.14), rgba(255, 252, 246, 0.85));
+}
+
+.selected-card.shift-휴 {
+  border-color: rgba(196, 92, 68, 0.4);
+  background: linear-gradient(120deg, rgba(196, 92, 68, 0.14), rgba(255, 252, 246, 0.85));
+}
+
+.calendar {
+  animation: rise 0.7s ease 0.16s both;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.nav-group {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.month-label {
+  margin: 0;
+  font-family: "Fraunces", "Song Myung", serif;
+  font-size: clamp(1.35rem, 4vw, 1.7rem);
+  font-weight: 650;
+  color: #1c2b2e;
+  letter-spacing: -0.02em;
+}
+
+.weekday-row,
+.day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+}
+
+.weekday {
+  text-align: center;
+  padding: 0.35rem 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #6a7478;
+}
+
+.weekday:nth-child(6) {
+  color: #2e7d84;
+}
+
+.weekday:nth-child(7) {
+  color: #c45c44;
+}
+
+.day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: rgba(255, 252, 246, 0.55);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.day:not(.empty):hover {
+  transform: translateY(-2px);
+  border-color: rgba(28, 43, 46, 0.2);
+  box-shadow: 0 6px 16px rgba(28, 43, 46, 0.08);
+}
+
+.day.empty {
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.day-num {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: #1c2b2e;
+  line-height: 1;
+}
+
+.day-shift {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.35rem;
+  padding: 0 0.25rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.day.today {
+  box-shadow: inset 0 0 0 1.5px #1c2b2e;
+}
+
+.day.selected {
+  border-color: #1c2b2e;
+  background: rgba(28, 43, 46, 0.06);
+  transform: scale(1.03);
+}
+
+.day.selected .day-num {
+  color: #1c2b2e;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.25rem;
+  animation: rise 0.7s ease 0.24s both;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #3d484c;
+}
+
+.legend-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-in {
+  from {
+    opacity: 0.6;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 1.75rem 0.85rem 2.5rem;
+    gap: 1.35rem;
+  }
+
+  .day {
+    gap: 0.12rem;
+    border-radius: 9px;
+  }
+
+  .day-num {
+    font-size: 0.78rem;
+  }
+
+  .day-shift {
+    min-width: 1.2rem;
+    height: 1.15rem;
+    font-size: 0.65rem;
+    border-radius: 4px;
+  }
+
+  .weekday-row,
+  .day-grid {
+    gap: 0.28rem;
+  }
+
+  .selected-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
