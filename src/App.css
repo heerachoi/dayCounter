@@ -61,16 +61,22 @@
   display: grid;
   place-items: end center;
   padding: 0;
+  overflow: hidden;
   background: rgba(var(--ink-rgb), 0.28);
   backdrop-filter: blur(2px);
 }
 
 .settings-sheet {
   width: min(420px, 100%);
+  max-width: 100%;
+  max-height: min(92dvh, 100%);
   padding: 1.35rem 1.25rem calc(1.35rem + env(safe-area-inset-bottom));
   border-radius: 20px 20px 0 0;
   background: var(--paper-soft);
   box-shadow: 0 -12px 40px rgba(var(--ink-rgb), 0.12);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: sheet-up 0.28s ease;
 }
 
@@ -90,7 +96,10 @@
 }
 
 .settings-input {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 3rem;
   margin-top: 0.35rem;
   padding: 0.55rem 0.75rem;
@@ -101,6 +110,7 @@
   font-size: 1rem;
   color: var(--ink);
   outline: none;
+  box-sizing: border-box;
 }
 
 .settings-input:focus {
