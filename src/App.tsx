@@ -166,8 +166,14 @@ export default function App() {
       </header>
 
       <section className="glance" aria-label="오늘 한눈에">
-        <div className={cx("glance-card", `shift-${todayShift}`)}>
-          <div className="glance-item">
+        <div
+          className={cx(
+            "glance-card",
+            `today-${todayShift}`,
+            `tomorrow-${tomorrowShift}`,
+          )}
+        >
+          <div className={cx("glance-item", `shift-${todayShift}`)}>
             <span className="glance-label">오늘</span>
             <span className="glance-value">
               <span className="shift-badge">{todayShift}</span>
@@ -175,7 +181,7 @@ export default function App() {
             </span>
           </div>
           <div className="glance-divider" aria-hidden="true" />
-          <div className="glance-item">
+          <div className={cx("glance-item", `shift-${tomorrowShift}`)}>
             <span className="glance-label">내일</span>
             <span className="glance-value">
               <span className="shift-badge">{tomorrowShift}</span>
