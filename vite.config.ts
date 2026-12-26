@@ -9,11 +9,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "icon.svg", "apple-touch-icon.png"],
+      // The Workbox PNG glob below already includes all install icons.
+      includeManifestIcons: false,
       manifest: {
         name: "주야비휴",
         short_name: "주야비휴",
-        description: "주야비휴 — 주주야야비휴 날짜별 주간/야간/비번/휴무 달력",
+        description: "주야비휴 — 날짜별 주간·야간·비번·휴무를 확인하는 교대 근무 달력",
         lang: "ko",
         theme_color: "#ebe4d6",
         background_color: "#ebe4d6",
@@ -22,17 +23,17 @@ export default defineConfig({
         scope: "/",
         icons: [
           {
-            src: "pwa-192.png",
+            src: "shift-calendar-192.png",
             sizes: "192x192",
             type: "image/png",
           },
           {
-            src: "pwa-512.png",
+            src: "shift-calendar-512.png",
             sizes: "512x512",
             type: "image/png",
           },
           {
-            src: "pwa-512-maskable.png",
+            src: "shift-calendar-maskable.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable",
@@ -41,6 +42,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        globIgnores: ["**/pwa-*.png", "**/apple-touch-icon.png", "**/icon.svg", "**/favicon.svg"],
         navigateFallback: "index.html",
         runtimeCaching: [
           {
