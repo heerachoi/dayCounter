@@ -151,3 +151,28 @@ export function saveVacations(dates: ReadonlySet<string>): boolean {
     return false;
   }
 }
+
+// Keep individual local dates as the storage format, including previously saved days.
+export function vacationDates(start: Date, end: Date): string[] {
+  const dates: string[] = [];
+  for (let day = start; day <= end; day = addDays(day, 1)) {
+    dates.push(toInputValue(day));
+  }
+  return dates;
+}
+
+/** Group consecutive days after filtering so totals and removals stay within the year. */
+export function vacationPeriods(vacations: ReadonlySet<string>, year: number): string[][] {
+  const dates = [...vacations].filter((key) => key.startsWith(`${year}-`)).sort();
+  const periods: string[][] = [];
+  for (const date of dates) {
+    const last = periods.at(-1);
+    const previous = last?.at(-1);
+    if (last && previous && toInputValue(addDays(parseDateInput(previous)!, 1)) === date) {
+      last.push(date);
+    } else {
+      periods.push([date]);
+    }
+  }
+  return periods;
+}

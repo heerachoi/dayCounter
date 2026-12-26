@@ -5,6 +5,9 @@ import {
   getDayStatus,
   getShift,
   loadVacations,
+  parseDateInput,
+  vacationDates,
+  vacationPeriods,
   saveVacations,
   shiftLabel,
   VACATION_STORAGE_KEY,
@@ -53,4 +56,34 @@ test("휴가일을 로컬에 저장하고 잘못된 날짜와 저장소 오류�
     throw new Error("Storage blocked");
   };
   assert.equal(saveVacations(dates), false);
+});
+
+test("시작일과 종료일을 포함하며 하루, 윤년, 연말과 역순을 처리한다", () => {
+  const range = (start, end) => vacationDates(parseDateInput(start), parseDateInput(end));
+  assert.deepEqual(range("2026-12-25", "2026-12-25"), ["2026-12-25"]);
+  assert.deepEqual(range("2026-12-31", "2027-01-02"), [
+    "2026-12-31", "2027-01-01", "2027-01-02",
+  ]);
+  assert.deepEqual(range("2028-02-28", "2028-03-01"), [
+    "2028-02-28", "2028-02-29", "2028-03-01",
+  ]);
+  assert.deepEqual(range("2026-03-07", "2026-03-09"), [
+    "2026-03-07", "2026-03-08", "2026-03-09",
+  ]);
+  assert.deepEqual(range("2026-12-31", "2026-12-30"), []);
+});
+
+test("기존 단일 휴가와 겹치는 기간을 중복 없이 합산하고 연도별로 나눈다", () => {
+  const dates = new Set(["2027-01-02", "2026-12-31", "2026-03-01"]);
+  vacationDates(new Date(2026, 11, 30), new Date(2027, 0, 3)).forEach((d) => dates.add(d));
+  assert.equal(dates.size, 6);
+  assert.deepEqual(vacationPeriods(dates, 2026), [
+    ["2026-03-01"], ["2026-12-30", "2026-12-31"],
+  ]);
+  assert.deepEqual(vacationPeriods(dates, 2027), [
+    ["2027-01-01", "2027-01-02", "2027-01-03"],
+  ]);
+  assert.deepEqual(vacationPeriods(dates, 2025), []);
+  dates.delete("2027-01-02");
+  assert.deepEqual(vacationPeriods(dates, 2027), [["2027-01-01"], ["2027-01-03"]]);
 });
