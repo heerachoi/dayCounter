@@ -1,20 +1,23 @@
 export type Shift = "주" | "야" | "비" | "휴";
+export type DayStatus = Shift | "휴가";
 
 export const CYCLE: Shift[] = ["주", "주", "야", "야", "비", "휴"];
 
-export const SHIFTS: Shift[] = ["주", "야", "비", "휴"];
+export const DAY_STATUSES: DayStatus[] = ["주", "야", "비", "휴", "휴가"];
 
-const SHIFT_LABELS: Record<Shift, string> = {
+const SHIFT_LABELS: Record<DayStatus, string> = {
   주: "주간",
   야: "야간",
   비: "비번",
   휴: "휴무",
+  휴가: "휴가",
 };
 
 /** 기본 기준일: 2026-11-30 = 주 (사이클 시작) */
 export const DEFAULT_ANCHOR = new Date(2026, 10, 30);
 
 export const ANCHOR_STORAGE_KEY = "juyabihu-anchor";
+export const VACATION_STORAGE_KEY = "juyabihu-vacations";
 
 export function todayLocal(): Date {
   const now = new Date();
@@ -37,7 +40,16 @@ export function getShift(date: Date, anchor: Date = DEFAULT_ANCHOR): Shift {
   return CYCLE[index] as Shift;
 }
 
-export function shiftLabel(shift: Shift): string {
+// Vacation overrides the display, never the position in the six-day cycle.
+export function getDayStatus(
+  date: Date,
+  anchor: Date,
+  vacations: ReadonlySet<string>,
+): DayStatus {
+  return vacations.has(toInputValue(date)) ? "휴가" : getShift(date, anchor);
+}
+
+export function shiftLabel(shift: DayStatus): string {
   return SHIFT_LABELS[shift];
 }
 
@@ -113,5 +125,29 @@ export function saveAnchor(date: Date): void {
     localStorage.setItem(ANCHOR_STORAGE_KEY, toInputValue(date));
   } catch {
     // ignore storage errors (private mode, quota, etc.)
+  }
+}
+
+export function loadVacations(): Set<string> {
+  try {
+    const raw = localStorage.getItem(VACATION_STORAGE_KEY);
+    const dates: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(dates)) {
+      return new Set(
+        dates.filter((day) => typeof day === "string" && parseDateInput(day)),
+      );
+    }
+  } catch {
+    // Invalid data or unavailable storage should not prevent the calendar loading.
+  }
+  return new Set();
+}
+
+export function saveVacations(dates: ReadonlySet<string>): boolean {
+  try {
+    localStorage.setItem(VACATION_STORAGE_KEY, JSON.stringify([...dates]));
+    return true;
+  } catch {
+    return false;
   }
 }

@@ -57,13 +57,25 @@
 .settings-overlay {
   position: fixed;
   inset: 0;
-  z-index: 40;
-  display: grid;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: none;
   place-items: end center;
   padding: 0;
   overflow: hidden;
   background: rgba(var(--ink-rgb), 0.28);
   backdrop-filter: blur(2px);
+}
+
+.settings-overlay[open] {
+  display: grid;
+}
+
+.settings-overlay::backdrop {
+  background: transparent;
 }
 
 .settings-sheet {
@@ -153,6 +165,17 @@
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 1.15rem;
+}
+
+.vacation-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.settings-sheet [role="alert"] {
+  color: #a23347;
+  font-size: 0.9rem;
 }
 
 .settings-version {
@@ -254,10 +277,12 @@
 .glance-card.today-야 { --l-rgb: var(--night-rgb); }
 .glance-card.today-비 { --l-rgb: var(--off-rgb); }
 .glance-card.today-휴 { --l-rgb: var(--rest-rgb); }
+.glance-card.today-휴가 { --l-rgb: var(--vacation-rgb); }
 .glance-card.tomorrow-주 { --r-rgb: var(--day-rgb); }
 .glance-card.tomorrow-야 { --r-rgb: var(--night-rgb); }
 .glance-card.tomorrow-비 { --r-rgb: var(--off-rgb); }
 .glance-card.tomorrow-휴 { --r-rgb: var(--rest-rgb); }
+.glance-card.tomorrow-휴가 { --r-rgb: var(--vacation-rgb); }
 
 .glance-item {
   display: flex;
@@ -318,7 +343,8 @@
 }
 
 .search-row input[type="date"] {
-  flex: 1 1 160px;
+  flex: 1 1 8rem;
+  min-width: 0;
   min-height: 2.75rem;
   padding: 0.55rem 0.75rem;
   border: 1.5px solid var(--border);
@@ -359,6 +385,16 @@
 
 .btn.primary:hover {
   background: color-mix(in srgb, var(--ink) 85%, white);
+}
+
+.btn.vacation {
+  padding-inline: 0.75rem;
+  background: var(--vacation);
+  color: white;
+}
+
+.btn.vacation:hover {
+  background: color-mix(in srgb, var(--vacation) 85%, black);
 }
 
 .btn.ghost {
@@ -439,6 +475,16 @@
   color: #fff7f8;
 }
 
+.shift-휴가 .shift-badge,
+.day.shift-휴가 .day-shift,
+.legend-item.shift-휴가 .legend-mark {
+  width: auto;
+  padding-inline: 0.35rem;
+  background: linear-gradient(145deg, #8662b4, var(--vacation));
+  color: white;
+  white-space: nowrap;
+}
+
 .calendar {
   animation: rise 0.7s ease 0.16s both;
   touch-action: pan-y;
@@ -490,6 +536,7 @@
 }
 
 .day {
+  min-width: 0;
   aspect-ratio: 1;
   display: flex;
   flex-direction: column;
@@ -501,6 +548,22 @@
   border-radius: 12px;
   background: rgba(var(--card-rgb), 0.58);
   font-family: inherit;
+}
+
+button.day {
+  cursor: pointer;
+  appearance: none;
+}
+
+button.day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  button.day:hover {
+    border-color: var(--accent);
+  }
 }
 
 .day.empty {
@@ -729,7 +792,8 @@
   }
 
   .glance-card .shift-badge {
-    width: 1.65rem;
+    min-width: 1.65rem;
+    width: auto;
     height: 1.65rem;
     border-radius: 7px;
     font-size: 0.82rem;
@@ -787,12 +851,21 @@
     border-radius: 5px;
   }
 
+  .day.shift-휴가 .day-shift {
+    padding-inline: 0.15rem;
+  }
+
   .month-label {
-    font-size: 1.25rem;
+    font-size: clamp(1rem, 5.2vw, 1.25rem);
+    white-space: nowrap;
+  }
+
+  .calendar-nav {
+    gap: 0.25rem;
   }
 
   .legend {
-    gap: 0.5rem 1rem;
+    gap: 0.5rem clamp(0.25rem, 2vw, 1rem);
     padding-top: 0.15rem;
   }
 
