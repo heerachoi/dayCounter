@@ -4,22 +4,27 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
   type TouchEvent,
 } from "react";
 import {
   addDays,
+  DAY_STATUSES,
   formatDateKo,
+  getDayStatus,
   getMonthGrid,
   getShift,
   isSameDay,
   loadAnchor,
+  loadVacations,
   parseDateInput,
   saveAnchor,
+  saveVacations,
   shiftLabel,
-  SHIFTS,
   toInputValue,
   todayLocal,
-  type Shift,
+  VACATION_STORAGE_KEY,
+  type DayStatus,
 } from "./schedule";
 import "./App.css";
 
@@ -36,12 +41,19 @@ function formatDraftAnchor(value: string): string {
   return date ? formatDateKo(date) : value;
 }
 
+function vacationAction(isVacation: boolean): string {
+  return isVacation ? "휴가 해제" : "휴가 등록";
+}
+
 export default function App() {
   const [today, setToday] = useState(todayLocal);
   const [viewYear, setViewYear] = useState(() => today.getFullYear());
   const [viewMonth, setViewMonth] = useState(() => today.getMonth());
   const [selected, setSelected] = useState(() => today);
   const [anchor, setAnchor] = useState(loadAnchor);
+  const [vacations, setVacations] = useState(loadVacations);
+  const [vacationDate, setVacationDate] = useState<Date | null>(null);
+  const [saveError, setSaveError] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draftAnchor, setDraftAnchor] = useState(() => toInputValue(anchor));
   const [slideDir, setSlideDir] = useState<"left" | "right" | "">("");
@@ -54,8 +66,20 @@ export default function App() {
     [viewYear, viewMonth],
   );
 
-  const todayShift = getShift(today, anchor);
-  const tomorrowShift = getShift(addDays(today, 1), anchor);
+  const todayShift = getDayStatus(today, anchor, vacations);
+  const tomorrowShift = getDayStatus(addDays(today, 1), anchor, vacations);
+  const isVacation = vacationDate !== null && vacations.has(toInputValue(vacationDate));
+  const originalShift = vacationDate && shiftLabel(getShift(vacationDate, anchor));
+
+  useEffect(() => {
+    function syncVacations(event: StorageEvent) {
+      if (event.key === VACATION_STORAGE_KEY || event.key === null) {
+        setVacations(loadVacations());
+      }
+    }
+    window.addEventListener("storage", syncVacations);
+    return () => window.removeEventListener("storage", syncVacations);
+  }, []);
 
   // Keep "today" accurate if the tab stays open past midnight
   useEffect(() => {
@@ -88,6 +112,27 @@ export default function App() {
 
   function shiftYear(delta: number) {
     setViewYear((y) => y + delta);
+  }
+
+  function openVacation(date: Date) {
+    setSaveError(false);
+    setVacationDate(date);
+  }
+
+  function toggleVacation() {
+    if (!vacationDate) return;
+    const key = toInputValue(vacationDate);
+    const next = new Set(vacations);
+    if (isVacation) next.delete(key);
+    else next.add(key);
+
+    if (!saveVacations(next)) {
+      setSaveError(true);
+      return;
+    }
+    setVacations(next);
+    goToDate(vacationDate);
+    setVacationDate(null);
   }
 
   function openSettings() {
@@ -177,7 +222,7 @@ export default function App() {
             <span className="glance-label">오늘</span>
             <span className="glance-value">
               <span className="shift-badge">{todayShift}</span>
-              {shiftLabel(todayShift)}
+              {todayShift !== "휴가" && shiftLabel(todayShift)}
             </span>
           </div>
           <div className="glance-divider" aria-hidden="true" />
@@ -185,7 +230,7 @@ export default function App() {
             <span className="glance-label">내일</span>
             <span className="glance-value">
               <span className="shift-badge">{tomorrowShift}</span>
-              {shiftLabel(tomorrowShift)}
+              {tomorrowShift !== "휴가" && shiftLabel(tomorrowShift)}
             </span>
           </div>
         </div>
@@ -212,6 +257,14 @@ export default function App() {
               onClick={() => goToDate(today)}
             >
               오늘
+            </button>
+            <button
+              type="button"
+              className="btn vacation"
+              aria-haspopup="dialog"
+              onClick={() => openVacation(selected)}
+            >
+              {vacationAction(vacations.has(toInputValue(selected)))}
             </button>
           </div>
         </div>
@@ -284,138 +337,166 @@ export default function App() {
             if (!date) {
               return <div key={`empty-${i}`} className="day empty" />;
             }
-            const shift = getShift(date, anchor);
+            const shift = getDayStatus(date, anchor, vacations);
             const isToday = isSameDay(date, today);
             const key = toInputValue(date);
             return (
-              <div
+              <button
                 key={key}
+                type="button"
                 className={cx("day", `shift-${shift}`, isToday && "today")}
-                aria-label={`${formatDateKo(date)}, ${shiftLabel(shift)}`}
+                aria-label={`${formatDateKo(date)}, ${shiftLabel(shift)}, ${vacationAction(shift === "휴가")}`}
+                aria-current={isToday ? "date" : undefined}
+                aria-haspopup="dialog"
+                onClick={() => openVacation(date)}
               >
                 <span className="day-head">
                   <span className="day-num">{date.getDate()}</span>
                   {isToday && <span className="today-badge">오늘</span>}
                 </span>
                 <span className="day-shift">{shift}</span>
-              </div>
+              </button>
             );
           })}
         </div>
       </section>
 
       <footer className="legend">
-        {SHIFTS.map((shift) => (
+        {DAY_STATUSES.map((shift) => (
           <LegendItem key={shift} shift={shift} />
         ))}
       </footer>
 
+      {vacationDate && (
+        <ActionSheet
+          title={formatDateKo(vacationDate)}
+          description={
+            isVacation
+              ? `휴가를 해제하고 원래 일정(${originalShift})으로 되돌릴까요?`
+              : `이날의 ${originalShift} 일정을 휴가로 바꿀까요?`
+          }
+          onClose={() => setVacationDate(null)}
+          onSave={toggleVacation}
+          action={vacationAction(isVacation)}
+        >
+          <p className="vacation-note">휴가일은 이 기기의 브라우저에만 저장돼요.</p>
+          {saveError && (
+            <p role="alert">
+              저장하지 못했어요. 브라우저의 저장 공간과 사이트 설정을 확인해 주세요.
+            </p>
+          )}
+        </ActionSheet>
+      )}
+
       {settingsOpen && (
-        <SettingsSheet
-          draftAnchor={draftAnchor}
-          onDraftChange={setDraftAnchor}
+        <ActionSheet
+          title="설정"
+          description={
+            <>
+              주주야야비휴 사이클이 시작되는 날을 정해요.
+              <br />
+              그날부터 주간으로 시작합니다.
+            </>
+          }
           onClose={closeSettings}
           onSave={saveSettings}
-        />
+          action="저장"
+          footer={<p className="settings-version">v{APP_VERSION}</p>}
+        >
+          <label className="search-label" htmlFor="anchor-date">
+            시작일
+          </label>
+          <div className="settings-field">
+            <span className="settings-date-text" aria-hidden="true">
+              {formatDraftAnchor(draftAnchor)}
+            </span>
+            <input
+              id="anchor-date"
+              className="settings-date-native"
+              type="date"
+              value={draftAnchor}
+              onChange={(e) => setDraftAnchor(e.target.value)}
+            />
+          </div>
+        </ActionSheet>
       )}
     </div>
   );
 }
 
-function SettingsSheet({
-  draftAnchor,
-  onDraftChange,
+function ActionSheet({
+  title,
+  description,
+  children,
+  action,
+  footer,
   onClose,
   onSave,
 }: {
-  draftAnchor: string;
-  onDraftChange: (value: string) => void;
+  title: string;
+  description: ReactNode;
+  children: ReactNode;
+  action: string;
+  footer?: ReactNode;
   onClose: () => void;
   onSave: () => void;
 }) {
   const titleId = useId();
   const descId = useId();
-  const sheetRef = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // Focus the sheet, not the date input — focusing date opens the picker on mobile
-    sheetRef.current?.focus();
-
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onCloseRef.current();
-    }
-    window.addEventListener("keydown", onKey);
+    dialog.showModal();
     return () => {
+      dialog.close();
       document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
     };
   }, []);
 
   return (
-    <div
+    <dialog
+      ref={dialogRef}
       className="settings-overlay"
-      role="presentation"
+      aria-labelledby={titleId}
+      aria-describedby={descId}
+      onCancel={onClose}
       onClick={onClose}
     >
       <div
-        ref={sheetRef}
         className="settings-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descId}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id={titleId} className="settings-title">
-          설정
+          {title}
         </h2>
         <p id={descId} className="settings-desc">
-          주주야야비휴 사이클이 시작되는 날을 정해요.
-          <br />
-          그날부터 주간으로 시작합니다.
+          {description}
         </p>
-        <label className="search-label" htmlFor="anchor-date">
-          시작일
-        </label>
-        <div className="settings-field">
-          <span className="settings-date-text" aria-hidden="true">
-            {formatDraftAnchor(draftAnchor)}
-          </span>
-          <input
-            id="anchor-date"
-            className="settings-date-native"
-            type="date"
-            value={draftAnchor}
-            onChange={(e) => onDraftChange(e.target.value)}
-          />
-        </div>
+        {children}
         <div className="settings-actions">
           <button type="button" className="btn ghost" onClick={onClose}>
             취소
           </button>
           <button type="button" className="btn primary" onClick={onSave}>
-            저장
+            {action}
           </button>
         </div>
-        <p className="settings-version">v{APP_VERSION}</p>
+        {footer}
       </div>
-    </div>
+    </dialog>
   );
 }
 
-function LegendItem({ shift }: { shift: Shift }) {
+function LegendItem({ shift }: { shift: DayStatus }) {
   return (
     <div className={cx("legend-item", `shift-${shift}`)}>
       <span className="legend-mark">{shift}</span>
-      <span>{shiftLabel(shift)}</span>
+      {shift !== "휴가" && <span>{shiftLabel(shift)}</span>}
     </div>
   );
 }
