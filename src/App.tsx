@@ -13,7 +13,6 @@ import {
   formatDateKo,
   getDayStatus,
   getMonthGrid,
-  getShift,
   isSameDay,
   loadAnchor,
   loadVacations,
@@ -26,6 +25,7 @@ import {
   VACATION_STORAGE_KEY,
   type DayStatus,
 } from "./schedule";
+import VacationManager from "./VacationManager";
 import "./App.css";
 
 const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
@@ -41,10 +41,6 @@ function formatDraftAnchor(value: string): string {
   return date ? formatDateKo(date) : value;
 }
 
-function vacationAction(isVacation: boolean): string {
-  return isVacation ? "휴가 해제" : "휴가 등록";
-}
-
 export default function App() {
   const [today, setToday] = useState(todayLocal);
   const [viewYear, setViewYear] = useState(() => today.getFullYear());
@@ -52,8 +48,7 @@ export default function App() {
   const [selected, setSelected] = useState(() => today);
   const [anchor, setAnchor] = useState(loadAnchor);
   const [vacations, setVacations] = useState(loadVacations);
-  const [vacationDate, setVacationDate] = useState<Date | null>(null);
-  const [saveError, setSaveError] = useState(false);
+  const [vacationOpen, setVacationOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draftAnchor, setDraftAnchor] = useState(() => toInputValue(anchor));
   const [slideDir, setSlideDir] = useState<"left" | "right" | "">("");
@@ -68,8 +63,6 @@ export default function App() {
 
   const todayShift = getDayStatus(today, anchor, vacations);
   const tomorrowShift = getDayStatus(addDays(today, 1), anchor, vacations);
-  const isVacation = vacationDate !== null && vacations.has(toInputValue(vacationDate));
-  const originalShift = vacationDate && shiftLabel(getShift(vacationDate, anchor));
 
   useEffect(() => {
     function syncVacations(event: StorageEvent) {
@@ -114,25 +107,14 @@ export default function App() {
     setViewYear((y) => y + delta);
   }
 
-  function openVacation(date: Date) {
-    setSaveError(false);
-    setVacationDate(date);
-  }
-
-  function toggleVacation() {
-    if (!vacationDate) return;
-    const key = toInputValue(vacationDate);
-    const next = new Set(vacations);
-    if (isVacation) next.delete(key);
-    else next.add(key);
-
-    if (!saveVacations(next)) {
-      setSaveError(true);
-      return;
-    }
+  function updateVacations(next: Set<string>, start?: Date) {
+    if (!saveVacations(next)) return false;
     setVacations(next);
-    goToDate(vacationDate);
-    setVacationDate(null);
+    if (start) {
+      goToDate(start);
+      setVacationOpen(false);
+    }
+    return true;
   }
 
   function openSettings() {
@@ -262,9 +244,10 @@ export default function App() {
               type="button"
               className="btn vacation"
               aria-haspopup="dialog"
-              onClick={() => openVacation(selected)}
+              aria-expanded={vacationOpen}
+              onClick={() => setVacationOpen(true)}
             >
-              {vacationAction(vacations.has(toInputValue(selected)))}
+              휴가 관리
             </button>
           </div>
         </div>
@@ -345,10 +328,10 @@ export default function App() {
                 key={key}
                 type="button"
                 className={cx("day", `shift-${shift}`, isToday && "today")}
-                aria-label={`${formatDateKo(date)}, ${shiftLabel(shift)}, ${vacationAction(shift === "휴가")}`}
+                aria-label={`${formatDateKo(date)}, ${shiftLabel(shift)}`}
                 aria-current={isToday ? "date" : undefined}
-                aria-haspopup="dialog"
-                onClick={() => openVacation(date)}
+                aria-pressed={isSameDay(date, selected)}
+                onClick={() => goToDate(date)}
               >
                 <span className="day-head">
                   <span className="day-num">{date.getDate()}</span>
@@ -367,29 +350,19 @@ export default function App() {
         ))}
       </footer>
 
-      {vacationDate && (
-        <ActionSheet
-          title={formatDateKo(vacationDate)}
-          description={
-            isVacation
-              ? `휴가를 해제하고 원래 일정(${originalShift})으로 되돌릴까요?`
-              : `이날의 ${originalShift} 일정을 휴가로 바꿀까요?`
-          }
-          onClose={() => setVacationDate(null)}
-          onSave={toggleVacation}
-          action={vacationAction(isVacation)}
-        >
-          <p className="vacation-note">휴가일은 이 기기의 브라우저에만 저장돼요.</p>
-          {saveError && (
-            <p role="alert">
-              저장하지 못했어요. 브라우저의 저장 공간과 사이트 설정을 확인해 주세요.
-            </p>
-          )}
-        </ActionSheet>
+      {vacationOpen && (
+        <Sheet title="휴가 관리" onClose={() => setVacationOpen(false)}>
+          <VacationManager
+            selected={selected}
+            currentYear={today.getFullYear()}
+            vacations={vacations}
+            onUpdate={updateVacations}
+          />
+        </Sheet>
       )}
 
       {settingsOpen && (
-        <ActionSheet
+        <Sheet
           title="설정"
           description={
             <>
@@ -399,9 +372,6 @@ export default function App() {
             </>
           }
           onClose={closeSettings}
-          onSave={saveSettings}
-          action="저장"
-          footer={<p className="settings-version">v{APP_VERSION}</p>}
         >
           <label className="search-label" htmlFor="anchor-date">
             시작일
@@ -418,28 +388,31 @@ export default function App() {
               onChange={(e) => setDraftAnchor(e.target.value)}
             />
           </div>
-        </ActionSheet>
+          <div className="settings-actions">
+            <button type="button" className="btn ghost" onClick={closeSettings}>
+              취소
+            </button>
+            <button type="button" className="btn primary" onClick={saveSettings}>
+              저장
+            </button>
+          </div>
+          <p className="settings-version">v{APP_VERSION}</p>
+        </Sheet>
       )}
     </div>
   );
 }
 
-function ActionSheet({
+function Sheet({
   title,
   description,
   children,
-  action,
-  footer,
   onClose,
-  onSave,
 }: {
   title: string;
-  description: ReactNode;
+  description?: ReactNode;
   children: ReactNode;
-  action: string;
-  footer?: ReactNode;
   onClose: () => void;
-  onSave: () => void;
 }) {
   const titleId = useId();
   const descId = useId();
@@ -462,7 +435,7 @@ function ActionSheet({
       ref={dialogRef}
       className="settings-overlay"
       aria-labelledby={titleId}
-      aria-describedby={descId}
+      aria-describedby={description ? descId : undefined}
       onCancel={onClose}
       onClick={onClose}
     >
@@ -471,22 +444,19 @@ function ActionSheet({
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id={titleId} className="settings-title">
-          {title}
-        </h2>
-        <p id={descId} className="settings-desc">
-          {description}
-        </p>
-        {children}
-        <div className="settings-actions">
-          <button type="button" className="btn ghost" onClick={onClose}>
-            취소
-          </button>
-          <button type="button" className="btn primary" onClick={onSave}>
-            {action}
+        <div className="sheet-heading">
+          <h2 id={titleId} className="settings-title">
+            {title}
+          </h2>
+          <button type="button" className="sheet-close" aria-label="닫기" onClick={onClose}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M6 6l12 12M6 18L18 6" fill="none" stroke="currentColor"
+                strokeWidth="2" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
-        {footer}
+        {description && <p id={descId} className="settings-desc">{description}</p>}
+        {children}
       </div>
     </dialog>
   );

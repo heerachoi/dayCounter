@@ -167,10 +167,232 @@
   margin-top: 1.15rem;
 }
 
+.sheet-heading,
+.vacation-summary,
+.vacation-year,
+.vacation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sheet-heading {
+  margin-bottom: 0.85rem;
+}
+
+.sheet-heading .settings-title {
+  margin: 0;
+}
+
+.sheet-close {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  background: rgba(var(--ink-rgb), 0.06);
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+}
+
+.vacation-tabs,
+.vacation-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vacation-tabs {
+  margin-bottom: 1.25rem;
+  background: rgba(var(--vacation-rgb), 0.08);
+  border-radius: 12px;
+  padding: 0.25rem;
+}
+
+.vacation-tabs button {
+  min-height: 2.6rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+}
+
+.vacation-tabs [aria-selected="true"] {
+  color: var(--vacation);
+  background: white;
+  box-shadow: 0 2px 5px rgba(var(--ink-rgb), 0.1);
+}
+
+.vacation-dates {
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.vacation-dates label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.vacation-dates input,
+.vacation-manager select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.8rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.vacation-dates input {
+  display: block;
+  box-sizing: border-box;
+  margin: 0.4rem 0 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.vacation-manager :focus-visible,
+.sheet-close:focus-visible {
+  outline: 2px solid var(--vacation);
+  outline-offset: 1px;
+}
+
+.vacation-summary {
+  margin-block: 1rem;
+  padding: 0.85rem 0.9rem;
+  background: rgba(var(--vacation-rgb), 0.07);
+  border-radius: 10px;
+  color: var(--vacation);
+  font-size: 0.92rem;
+}
+
+.vacation-summary strong,
+.vacation-year strong {
+  color: var(--vacation);
+}
+
+.vacation-manager .btn.vacation {
+  width: 100%;
+  min-height: 3rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.vacation-manager .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .vacation-note {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--ink-soft);
+}
+
+.storage-note {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.vacation-year select {
+  font-weight: 600;
+}
+
+.vacation-empty {
+  padding: 2.2rem 0;
+  color: var(--ink-soft);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.vacation-list {
+  margin: 0.75rem 0 0;
+  list-style: none;
+  padding: 0;
+  max-height: 44dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0.35rem;
+}
+
+.vacation-list li {
+  padding: 0.8rem 0.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.vacation-row > div {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.vacation-row strong {
+  color: var(--vacation);
+  font-size: 0.83rem;
+}
+
+.vacation-row .btn {
+  flex: none;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  background: white;
+  font-size: 0.86rem;
+  padding-inline: 0.75rem;
+}
+
+.vacation-confirm {
+  margin-top: 0.7rem;
+  padding: 0.85rem;
+  background: rgba(var(--ink-rgb), 0.04);
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+
+.vacation-confirm p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.vacation-confirm select {
+  width: 100%;
+  margin-bottom: 0.7rem;
+}
+
+.vacation-confirm .settings-actions {
+  margin-top: 0.75rem;
+}
+
+.day[aria-pressed="true"]:not(.today) {
+  border-color: var(--ink-soft);
+}
+
+@media (max-width: 410px) {
+  .vacation-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 375px) {
+  .search-row {
+    gap: 0.35rem;
+  }
+
+  .search-row .btn {
+    min-width: 0;
+    padding-inline: 0.55rem;
+  }
 }
 
 .settings-sheet [role="alert"] {
@@ -338,8 +560,8 @@
 
 .search-row {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
+  white-space: nowrap;
 }
 
 .search-row input[type="date"] {
@@ -889,7 +1111,7 @@ button.day:focus-visible {
     padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
 
-  .search-label {
+  .search-form .search-label {
     position: absolute;
     width: 1px;
     height: 1px;
